@@ -1,0 +1,108 @@
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+@import "tailwindcss";
+
+
+@theme {
+  --color-google-blue: #4285f4;
+  --color-google-green: #34a853;
+  --color-google-red: #ea4335;
+  --color-google-yellow: #fbbc04;
+  --color-arcade-bg: #0f0f13;
+
+  --font-pixel: 'VT323', ui-monospace, monospace;
+
+  --animate-blink: blink 1s steps(2, start) infinite;
+  --animate-spin-border: spin-border 3s linear infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes border-flow {
+  0% {
+    background-position: 0% 50%;
+    filter: saturate(1.1) brightness(1);
+  }
+  100% {
+    background-position: 100% 50%;
+    filter: saturate(1.5) brightness(1.15);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  @apply bg-arcade-bg text-neutral-100 font-pixel;
+  position: relative;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgb(255 255 255 / 3.5%) 0px,
+    rgb(255 255 255 / 3.5%) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+.gdg-border {
+  --gdg-border-radius: 18px;
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  padding: 2px;
+  border-radius: var(--gdg-border-radius);
+  background: transparent;
+}
+.gdg-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: linear-gradient(135deg, #4285f4 0%, #ea4335 25%, #fbbc04 50%, #34a853 75%, #4285f4 100%);
+  background-size: 200% 200%;
+  animation: border-flow 4s ease-in-out infinite alternate;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  z-index: -2;
+}
+.gdg-border::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: calc(var(--gdg-border-radius) - 2px);
+  background: var(--gdg-border-face, var(--color-arcade-bg));
+  z-index: -1;
+}
+.gdg-border > * {
+  position: relative;
+  z-index: 1;
+  border-radius: calc(var(--gdg-border-radius) - 2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gdg-border::before,
+  .animate-blink {
+    animation: none;
+  }
+}
