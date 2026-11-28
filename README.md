@@ -1,16 +1,75 @@
-# React + Vite
+# GDG PolyU Typing Test
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A retro terminal-style typing speed test for the Google Developer Groups on Campus (GDGoC) PolyU booth. Players pick a time limit and a text type, race a 3-second countdown, and get net WPM, gross WPM and accuracy at the end.
 
-Currently, two official plugins are available:
+Built with React 19, Vite 8 and Tailwind CSS 4.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## How it plays
 
-## React Compiler
+1. **Home**: choose a time limit (30s, 60s or 120s) and a difficulty, then press **Start** or hit **Enter**.
+2. **Countdown**: 3, 2, 1.
+3. **Typing**: start typing straight away; there's no input box to click. Correct characters turn green, mistakes turn red, and Backspace fixes them. Press **Esc** at any point to quit to the home screen.
+4. **Results**: net WPM, gross WPM, accuracy and keystroke counts.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Difficulties
 
-## Expanding the Oxlint configuration
+| Mode | What you type |
+|---|---|
+| Plain English | A continuous stream of sentences about GDG PolyU |
+| Code | One shell command or code snippet at a time; finishing a line loads the next one |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The text bank is shuffled every round, so consecutive players don't get the same text.
+
+### Scoring
+
+- **Gross WPM**: characters left on screen ÷ 5 ÷ minutes.
+- **Net WPM**: *correct* characters left on screen ÷ 5 ÷ minutes.
+- **Accuracy**: correct keystrokes ÷ total keystrokes, so a mistake still counts against you after you fix it.
+
+WPM is based on the text left after corrections, so typing a character, deleting it and retyping it doesn't raise the score.
+
+## Getting started
+
+Requires Node.js 20.19+ or 22.12+.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open the URL Vite prints (usually http://localhost:5173).
+
+| Script | Does |
+|---|---|
+| `npm run dev` | Start the dev server with hot reload |
+| `npm run build` | Build for production into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Lint with oxlint |
+
+## Project structure
+
+```
+src/
+├── App.jsx                  # Screen switching (home → playing → results)
+├── components/
+│   ├── Home.jsx             # Time and difficulty selection
+│   ├── TypingBoard.jsx      # Countdown, live stats and the typing area
+│   ├── Results.jsx          # End-of-round stats
+│   └── CreditBadge.jsx      # "Developed by GDGoC: PolyU" corner badge
+├── hooks/
+│   └── useTypingEngine.js   # Game state: timer, key handling, scoring
+├── data/
+│   └── textBanks.js         # Text for each difficulty, time options
+└── index.css                # Tailwind theme, Google colours, animated border
+```
+
+## Customising
+
+- **Text**: add or edit lines in `src/data/textBanks.js`. Key `1` is Plain English and key `2` is Code. More lines means less repetition between rounds.
+- **Time limits**: edit `TIME_OPTIONS` in the same file.
+- **Colours and font**: the `@theme` block in `src/index.css` defines the Google palette and the VT323 pixel font.
+- **Animated border**: wrap any element in `<div className="gdg-border">` to give it the rotating Google-colour ring. Set `--gdg-border-radius` inline to change its corner radius.
+
+## Continuous integration
+
+Each push to `main` and each pull request runs `npm run lint` and `npm run build` through GitHub Actions (`.github/workflows/ci.yml`).

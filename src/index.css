@@ -12,7 +12,13 @@
   --font-pixel: 'VT323', ui-monospace, monospace;
 
   --animate-blink: blink 1s steps(2, start) infinite;
-  --animate-spin-border: spin-border 3s linear infinite;
+}
+
+/* Animatable angle for the conic gradient that circles the .gdg-border ring. */
+@property --gdg-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
 }
 
 @keyframes blink {
@@ -21,14 +27,9 @@
   }
 }
 
-@keyframes border-flow {
-  0% {
-    background-position: 0% 50%;
-    filter: saturate(1.1) brightness(1);
-  }
-  100% {
-    background-position: 100% 50%;
-    filter: saturate(1.5) brightness(1.15);
+@keyframes gdg-orbit {
+  to {
+    --gdg-angle: 360deg;
   }
 }
 
@@ -63,6 +64,30 @@ body::after {
   );
 }
 
+/*
+ * Google colours as four bands of a conic gradient whose start angle rotates,
+ * so the colours travel around the ring and come back to where they started.
+ * Declared on the animated elements themselves: var(--gdg-angle) is resolved
+ * where --gdg-conic is declared, so it must live next to the animation.
+ */
+.gdg-border::before,
+.gdg-glow {
+  --gdg-conic: conic-gradient(
+    from var(--gdg-angle),
+    #4285f4 0deg 60deg,
+    #ea4335 90deg 150deg,
+    #fbbc04 180deg 240deg,
+    #34a853 270deg 330deg,
+    #4285f4 360deg
+  );
+}
+
+/* Blurred copy of the ring, placed behind an element to make it glow. */
+.gdg-glow {
+  background: var(--gdg-conic);
+  animation: gdg-orbit 4s linear infinite;
+}
+
 .gdg-border {
   --gdg-border-radius: 18px;
   position: relative;
@@ -78,9 +103,8 @@ body::after {
   inset: 0;
   border-radius: inherit;
   padding: 2px;
-  background: linear-gradient(135deg, #4285f4 0%, #ea4335 25%, #fbbc04 50%, #34a853 75%, #4285f4 100%);
-  background-size: 200% 200%;
-  animation: border-flow 4s ease-in-out infinite alternate;
+  background: var(--gdg-conic);
+  animation: gdg-orbit 4s linear infinite;
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -102,6 +126,7 @@ body::after {
 
 @media (prefers-reduced-motion: reduce) {
   .gdg-border::before,
+  .gdg-glow,
   .animate-blink {
     animation: none;
   }
