@@ -21,13 +21,17 @@
   }
 }
 
-/* Slides each dash of the .gdg-ring outline one full lap along the border. */
+/*
+ * Slides each dash of the .gdg-ring outline one full lap along the border.
+ * Values need px units: Chrome won't interpolate unitless stroke-dashoffset
+ * keyframes (it jumps between them, so nothing appears to move).
+ */
 @keyframes gdg-travel {
   from {
-    stroke-dashoffset: var(--gdg-dash-start);
+    stroke-dashoffset: calc(var(--gdg-dash-start) * 1px);
   }
   to {
-    stroke-dashoffset: calc(var(--gdg-dash-start) - 100);
+    stroke-dashoffset: calc((var(--gdg-dash-start) - 100) * 1px);
   }
 }
 
@@ -102,7 +106,7 @@ body::after {
 .gdg-ring rect {
   fill: none;
   stroke-width: 2;
-  stroke-dashoffset: var(--gdg-dash-start); /* resting position if motion is reduced */
+  stroke-dashoffset: calc(var(--gdg-dash-start) * 1px); /* resting position if motion is reduced */
   animation: gdg-travel var(--gdg-lap, 4s) linear infinite;
 }
 /* Blurred, thicker copy behind the outline, for elements that should glow. */
