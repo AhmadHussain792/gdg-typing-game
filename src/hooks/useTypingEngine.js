@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { TEXT_BANKS } from '../data/textBanks'
 
-const BUFFER_LOOKAHEAD = 120
+// Characters kept loaded past the cursor, so the box always has a few lines to scroll into.
+const BUFFER_LOOKAHEAD = 300
 
 const TICK_INTERVAL_MS = 200
 

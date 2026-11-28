@@ -37,7 +37,7 @@ export default function App() {
       <img
         src="/gdg_logo.png"
         alt="GDG logo"
-        className="pointer-events-none fixed left-4 top-4 z-50 h-[clamp(3.5rem,5vw,6.5rem)] w-auto object-contain opacity-90 drop-shadow-[0_0_12px_rgba(66,133,244,0.35)]"
+        className="pointer-events-none fixed left-4 top-4 z-50 h-[clamp(2.25rem,3vw,3.25rem)] w-auto object-contain opacity-90 drop-shadow-[0_0_12px_rgba(66,133,244,0.35)]"
       />
       <CreditBadge />
       {currentScreen}

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useTypingEngine } from '../hooks/useTypingEngine'
+import GdgBorder from './GdgBorder'
 
 export default function TypingBoard({ settings, onFinish, onExit }) {
   const { phase, countdownValue, timeLeft, displayText, typedBuffer, cursorIndex, liveStats } =
@@ -10,6 +11,7 @@ export default function TypingBoard({ settings, onFinish, onExit }) {
     })
 
   const cursorRef = useRef(null)
+  const textBoxRef = useRef(null)
 
 
   useEffect(() => {
@@ -20,9 +22,19 @@ export default function TypingBoard({ settings, onFinish, onExit }) {
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [onExit])
 
+  // Keep the cursor's line second from the top of the text box. Only scrolls the
+  // box itself (never the page), and only when the cursor moves to a new line.
   useEffect(() => {
-    cursorRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-  }, [cursorIndex])
+    const box = textBoxRef.current
+    const cursor = cursorRef.current
+    if (!box || !cursor) return
+    const lineHeight = parseFloat(getComputedStyle(box).lineHeight)
+    const cursorLine = Math.floor(cursor.offsetTop / lineHeight)
+    const target = Math.max(0, (cursorLine - 1) * lineHeight)
+    if (Math.abs(box.scrollTop - target) > 1) {
+      box.scrollTo({ top: target, behavior: 'smooth' })
+    }
+  }, [cursorIndex, displayText])
 
   if (phase === 'countdown') {
     return (
@@ -45,7 +57,7 @@ export default function TypingBoard({ settings, onFinish, onExit }) {
         </span>
       </div>
 
-      <div className="gdg-border w-full max-w-3xl" style={{ '--gdg-border-radius': '20px' }}>
+      <GdgBorder radius={20} className="w-full max-w-3xl">
         <div className="p-6">
           {/* Terminal window chrome */}
           <div className="mb-4 flex items-center gap-3 border-b border-neutral-800 pb-3">
@@ -59,7 +71,9 @@ export default function TypingBoard({ settings, onFinish, onExit }) {
             </span>
           </div>
 
-          <div className="max-h-40 overflow-hidden whitespace-pre-wrap text-left text-2xl leading-relaxed shadow-[0_0_30px_rgba(66,133,244,0.08)]">
+          <div
+            ref={textBoxRef}
+            className="relative max-h-40 overflow-hidden whitespace-pre-wrap text-left text-2xl leading-relaxed shadow-[0_0_30px_rgba(66,133,244,0.08)]">
             {displayText.split('').map((char, i) => {
               const typed = typedBuffer[i]
               const isCursor = i === cursorIndex
@@ -83,7 +97,7 @@ export default function TypingBoard({ settings, onFinish, onExit }) {
             })}
           </div>
         </div>
-      </div>
+      </GdgBorder>
 
       <p className="text-neutral-600">esc — quit to home</p>
     </div>
