@@ -1,8 +1,17 @@
 # GDG PolyU Typing Test
 
+[![Live demo](https://img.shields.io/badge/Live_demo-gdg--typing--game.vercel.app-000000?logo=vercel&logoColor=white)](https://gdg-typing-game.vercel.app/)
+[![CI](https://github.com/AhmadHussain792/gdg-typing-game/actions/workflows/ci.yml/badge.svg)](https://github.com/AhmadHussain792/gdg-typing-game/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
+
 A retro terminal-style typing speed test for the Google Developer Groups on Campus (GDGoC) PolyU booth. Players pick a time limit and a text type, race a 3-second countdown, and get net WPM, gross WPM and accuracy at the end.
 
-Built with React 19, Vite 8 and Tailwind CSS 4.
+**Play it at [gdg-typing-game.vercel.app](https://gdg-typing-game.vercel.app/).** A physical keyboard is needed.
 
 ## How it plays
 
@@ -55,12 +64,13 @@ src/
 │   ├── Home.jsx             # Time and difficulty selection
 │   ├── TypingBoard.jsx      # Countdown, live stats and the typing area
 │   ├── Results.jsx          # End-of-round stats
-│   └── CreditBadge.jsx      # "Developed by GDGoC: PolyU" corner badge
+│   ├── CreditBadge.jsx      # "Developed by GDGoC: PolyU" corner badge
+│   └── GdgBorder.jsx        # Animated Google-colour border wrapper
 ├── hooks/
 │   └── useTypingEngine.js   # Game state: timer, key handling, scoring
 ├── data/
 │   └── textBanks.js         # Text for each difficulty, time options
-└── index.css                # Tailwind theme, Google colours, animated border
+└── index.css                # Tailwind theme, Google colours, border styles
 ```
 
 ## Customising
@@ -68,8 +78,13 @@ src/
 - **Text**: add or edit lines in `src/data/textBanks.js`. Key `1` is Plain English and key `2` is Code. More lines means less repetition between rounds.
 - **Time limits**: edit `TIME_OPTIONS` in the same file.
 - **Colours and font**: the `@theme` block in `src/index.css` defines the Google palette and the VT323 pixel font.
-- **Animated border**: wrap any element in `<div className="gdg-border">` to give it the rotating Google-colour ring. Set `--gdg-border-radius` inline to change its corner radius.
+- **Animated border**: wrap any element in `<GdgBorder radius={20}>…</GdgBorder>` to give it the Google-colour border whose colours travel around the edge. Every border moves at the same speed (`SPEED_PX_PER_SECOND` in `GdgBorder.jsx`); add `glow` for a soft coloured halo.
 
-## Continuous integration
+## Deployment and CI
 
-Each push to `main` and each pull request runs `npm run lint` and `npm run build` through GitHub Actions (`.github/workflows/ci.yml`).
+- The live site at [gdg-typing-game.vercel.app](https://gdg-typing-game.vercel.app/) is hosted on Vercel.
+- Each push to `main` and each pull request runs `npm run lint` and `npm run build` through GitHub Actions (`.github/workflows/ci.yml`).
+
+## License
+
+[MIT](LICENSE)
