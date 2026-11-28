@@ -1,3 +1,5 @@
+import GdgBorder from './GdgBorder'
+
 const DIFFICULTY_LABELS = { 1: 'Plain English', 2: 'Code' }
 
 export default function Results({ stats, onHome }) {
@@ -5,7 +7,7 @@ export default function Results({ stats, onHome }) {
     <div className="flex min-h-screen flex-col items-center justify-center gap-10 px-6 text-center">
       <p className="text-lg text-neutral-500">gdg-polyu@booth:~$ ./typing-test --results</p>
 
-      <div className="gdg-border" style={{ '--gdg-border-radius': '22px' }}>
+      <GdgBorder radius={22}>
         <div className="flex flex-col items-center gap-8 px-14 py-10">
           <div>
             <p className="text-xl text-neutral-500">net wpm</p>
@@ -27,9 +29,9 @@ export default function Results({ stats, onHome }) {
             {stats.durationSeconds}s · {DIFFICULTY_LABELS[stats.difficulty]}
           </p>
         </div>
-      </div>
+      </GdgBorder>
 
-      <div className="gdg-border" style={{ '--gdg-border-radius': '18px' }}>
+      <GdgBorder radius={18}>
         <button
           type="button"
           onClick={onHome}
@@ -37,7 +39,7 @@ export default function Results({ stats, onHome }) {
         >
           [ HOME ]
         </button>
-      </div>
+      </GdgBorder>
     </div>
   )
 }

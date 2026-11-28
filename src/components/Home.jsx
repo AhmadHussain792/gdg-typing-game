@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { TIME_OPTIONS, DIFFICULTY_OPTIONS } from '../data/textBanks'
+import GdgBorder from './GdgBorder'
 
 const DIFFICULTY_LABELS = { 1: 'Plain English', 2: 'Code' }
 
@@ -16,13 +17,17 @@ export default function Home({ onStart }) {
     onStart({ time, difficulty })
   }
 
-useEffect(() => {
+  // Enter always starts the game. preventDefault stops a focused option button
+  // from also being "clicked" by the same keypress.
+  useEffect(() => {
     function handleKeyDown(e) {
-      if (e.key === 'Enter') handleStart()
+      if (e.key !== 'Enter' || e.repeat) return
+      e.preventDefault()
+      onStart({ time, difficulty })
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [time, difficulty])
+  }, [time, difficulty, onStart])
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-12 px-6 text-center">
@@ -53,7 +58,7 @@ useEffect(() => {
         />
       </div>
 
-      <div className="gdg-border" style={{ '--gdg-border-radius': '20px' }}>
+      <GdgBorder radius={20}>
         <button
           type="button"
           onClick={handleStart}
@@ -61,7 +66,7 @@ useEffect(() => {
         >
           [ START GAME ]
         </button>
-      </div>
+      </GdgBorder>
     </div>
   )
 }

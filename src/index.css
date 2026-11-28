@@ -14,12 +14,6 @@
   --animate-blink: blink 1s steps(2, start) infinite;
 }
 
-/* Animatable angle for the conic gradient that circles the .gdg-border ring. */
-@property --gdg-angle {
-  syntax: '<angle>';
-  initial-value: 0deg;
-  inherits: false;
-}
 
 @keyframes blink {
   50% {
@@ -27,9 +21,13 @@
   }
 }
 
-@keyframes gdg-orbit {
+/* Slides each dash of the .gdg-ring outline one full lap along the border. */
+@keyframes gdg-travel {
+  from {
+    stroke-dashoffset: var(--gdg-dash-start);
+  }
   to {
-    --gdg-angle: 360deg;
+    stroke-dashoffset: calc(var(--gdg-dash-start) - 100);
   }
 }
 
@@ -64,30 +62,6 @@ body::after {
   );
 }
 
-/*
- * Google colours as four bands of a conic gradient whose start angle rotates,
- * so the colours travel around the ring and come back to where they started.
- * Declared on the animated elements themselves: var(--gdg-angle) is resolved
- * where --gdg-conic is declared, so it must live next to the animation.
- */
-.gdg-border::before,
-.gdg-glow {
-  --gdg-conic: conic-gradient(
-    from var(--gdg-angle),
-    #4285f4 0deg 60deg,
-    #ea4335 90deg 150deg,
-    #fbbc04 180deg 240deg,
-    #34a853 270deg 330deg,
-    #4285f4 360deg
-  );
-}
-
-/* Blurred copy of the ring, placed behind an element to make it glow. */
-.gdg-glow {
-  background: var(--gdg-conic);
-  animation: gdg-orbit 4s linear infinite;
-}
-
 .gdg-border {
   --gdg-border-radius: 18px;
   position: relative;
@@ -97,19 +71,6 @@ body::after {
   border-radius: var(--gdg-border-radius);
   background: transparent;
 }
-.gdg-border::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 2px;
-  background: var(--gdg-conic);
-  animation: gdg-orbit 4s linear infinite;
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  z-index: -2;
-}
 .gdg-border::after {
   content: '';
   position: absolute;
@@ -118,15 +79,44 @@ body::after {
   background: var(--gdg-border-face, var(--color-arcade-bg));
   z-index: -1;
 }
-.gdg-border > * {
+.gdg-border > :not(.gdg-ring) {
   position: relative;
   z-index: 1;
   border-radius: calc(var(--gdg-border-radius) - 2px);
 }
 
+/*
+ * The coloured outline (see GdgBorder.jsx). The SVG is inset 1px so its 2px
+ * stroke, centred on the SVG edge, lands exactly on the outer 2px of the box.
+ */
+.gdg-ring {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  overflow: visible;
+  pointer-events: none;
+  z-index: -2;
+}
+.gdg-ring rect {
+  fill: none;
+  stroke-width: 2;
+  stroke-dashoffset: var(--gdg-dash-start); /* resting position if motion is reduced */
+  animation: gdg-travel var(--gdg-lap, 4s) linear infinite;
+}
+/* Blurred, thicker copy behind the outline, for elements that should glow. */
+.gdg-ring-glow {
+  z-index: -3;
+  opacity: 0.9;
+  filter: blur(10px);
+}
+.gdg-ring-glow rect {
+  stroke-width: 12;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .gdg-border::before,
-  .gdg-glow,
+  .gdg-ring rect,
   .animate-blink {
     animation: none;
   }
